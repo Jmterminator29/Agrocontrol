@@ -1,0 +1,8 @@
+<?php
+if(!defined('AGROCONTROL_VIEW')){http_response_code(404);exit;}
+require_role(['admin']);
+$edit=$id?one('SELECT * FROM farms WHERE id=?',[$id]):null;if($id&&!$edit)fail('Fundo no encontrado.');
+$f=$edit??['name'=>'','location'=>'','active'=>1];
+heading('Fundos','Administra los fundos donde se utilizan los insumos.', $edit?linkbtn('config_fundos','Nuevo fundo',[],'button secondary'):'');
+?><section class="panel"><h2><?=$edit?'Editar fundo':'Registrar fundo'?></h2><form method="post"><?php hidden('config_farm_save',['id'=>$id])?><div class="form-grid cols3"><?php field('name','Nombre del fundo',$f['name'],'text',true,'maxlength="120"');field('location','Ubicación / referencia',$f['location'],'text',false,'maxlength="160"');?><label class="check"><input type="checkbox" name="active" value="1" <?=$f['active']?'checked':''?>> Fundo activo</label></div><div class="form-actions"><button class="button">Guardar fundo</button><?=$edit?linkbtn('config_fundos','Cancelar',[],'button secondary'):''?></div></form></section>
+<section class="panel"><h2>Fundos registrados</h2><p class="muted">Los fundos inactivos no aparecen en nuevas solicitudes ni consumos. El historial se conserva.</p><?php table_begin(['Fundo','Ubicación','Estado','']);$rows=farm_rows(false);foreach($rows as $f):?><tr><td><strong><?=e($f['name'])?></strong></td><td><?=e($f['location']?:'—')?></td><td><?=e($f['active']?'Activo':'Inactivo')?></td><td><?=linkbtn('config_fundos','Editar',['id'=>$f['id']],'button small secondary')?></td></tr><?php endforeach;if(!$rows)emptyrow(4,'Todavía no hay fundos registrados.');table_end()?></section>

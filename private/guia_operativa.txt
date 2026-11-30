@@ -1,0 +1,92 @@
+AGROCONTROL | Gestión de insumos agrícolas
+Guía operativa original - Noviembre de 2026
+
+REQUISITOS
+- Hosting PHP 8.1 o superior con PDO MySQL y sesiones habilitadas.
+- MySQL o MariaDB con InnoDB, base de datos exclusiva y permiso para crear tablas.
+- HTTPS recomendado y necesario para usar el portapapeles moderno del navegador.
+- No requiere Composer, Node, cron ni una API de WhatsApp.
+
+INSTALACIÓN EN INFINITYFREE
+1. Cree una base MySQL exclusiva desde el panel de control. Copie el hostname MySQL,
+   nombre de base, usuario y contraseña que muestra el hosting. No use localhost
+   salvo que el propio hosting lo indique.
+2. Extraiga el ZIP en su equipo. Suba el contenido de la carpeta agrocontrol a
+   htdocs/agrocontrol/ (o a htdocs si desea usar un dominio exclusivo). Mantenga
+   la estructura y el archivo oculto private/.htaccess.
+3. Abra https://SU-DOMINIO/agrocontrol/install.php. Ingrese los datos MySQL y cree
+   el administrador con una contraseña propia de al menos 10 caracteres.
+4. Inicie sesión en index.php. Compruebe que la URL private/schema.sql devuelva
+   403 o 404 y no muestre el esquema. No exponga archivos de configuración.
+5. Después de instalar, puede retirar install.php del servidor. No elimine
+   private/config.php ni lo comparta. Guarde una copia segura de su base MySQL.
+
+ORDEN DE USO
+1. Usuarios: admin, almacén, ingeniero y compras. El administrador puede crear,
+   editar o desactivar usuarios; cada usuario puede cambiar su propia contraseña.
+2. Catálogo: agregue principios activos; cree un producto por marca, composición
+   y formulación. Defina su unidad base (kg, L o unidad), concentración, registro
+   y stock mínimo. Agregue presentaciones comerciales. Ejemplo: una botella de
+   500 ml tiene factor 0.5 L, un costal de 25 kg tiene factor 25 kg.
+3. Ingresos: registre proveedor, RUC opcional, número de factura o referencia,
+   fecha y cada presentación, cantidad de envases, lote y vencimiento. Puede
+   registrar saldos iniciales y retornos identificados por su referencia.
+4. Inventario: saldo físico, reservas, saldo libre, vencidos, próximos a vencer y
+   alertas de stock mínimo. El saldo se mantiene en unidad base. Los envases
+   equivalentes son una división del saldo por el contenido, no un conteo de
+   envases cerrados. La presentación histórica se conserva en el lote.
+5. Solicitudes: el ingeniero registra fundo, sector, cultivo, fecha, hectáreas,
+   personal y objetivo. Agrega insumos por cantidad total o dosis por hectárea.
+   Los productos pueden consultarse por principio activo, pero nunca se sustituyen
+   ni se suman automáticamente. El ingeniero confirma producto, concentración,
+   formulación, etiqueta, uso autorizado y dosis. Una solicitud sin marca elegida
+   puede enviarse para revisión, pero no aprobarse ni reservarse.
+6. Compras: consulte faltantes de solicitudes aprobadas y pendientes. Se asigna
+   el stock libre una sola vez entre todos los fundos, primero a las aprobadas
+   por fecha y luego a las pendientes. Copie, imprima o comparta por WhatsApp.
+7. Aprobación: autoriza el tratamiento aunque falte stock, siempre que los
+   productos comerciales, fundo, variedad y fecha estén confirmados. Reserva
+   el stock existente por FEFO. Los ingresos y liberaciones completan las
+   reservas automáticamente, y el faltante permanece en Compras.
+8. Despacho: solo se permite cuando todos los insumos tienen cobertura. El
+   servidor revalida las reservas, cantidades y lotes vigentes dentro de una
+   transacción antes de registrar la entrega física completa y descontar stock.
+   Volver a pendiente o cancelar libera reservas, sin revertir despachos.
+9. Movimientos: salidas independientes para consumo, merma, vencimiento, traslado
+   o ajuste, sin consumir reservas; no se permite consumo de productos vencidos.
+   Las devoluciones son nuevos ingresos con referencia de origen. No hay eliminación
+   de movimientos ya registrados. El historial permite identificar el usuario.
+
+ALCANCE Y PRECAUCIONES
+- Sistema nuevo, sin datos de prueba ni usuarios predeterminados. Una base de
+  datos por instalación; permite varios fundos en las solicitudes, con un almacén
+  central. No modifica otros sistemas existentes.
+- La disponibilidad de una solicitud pendiente es informativa; no es garantía de
+  stock. Solo una solicitud aprobada reserva. El consolidado de compras es una
+  proyección dinámica y no una orden de compra emitida. No hay compras pendientes
+  de recibir, integración contable, ni envío automático de WhatsApp.
+- El sistema registra decisiones técnicas del ingeniero; no recomienda productos,
+  dosis, mezclas ni equivalencias. La información agronómica debe verificarse con
+  etiquetas, registros y normativa aplicable antes de usar los productos.
+- El stock inicial y la configuración se deben comprobar antes de uso productivo.
+- Se recomienda realizar copias de seguridad periódicas de MySQL y restringir el
+  acceso a usuarios autorizados. El instalador exige conexión MySQL real.
+
+PRUEBA INICIAL RECOMENDADA (BASE DE PRUEBA)
+1. Cree un principio activo de prueba y dos productos comerciales distintos con
+   su concentración y unidad L. Cree una presentación de 5 L para un producto.
+2. Ingrese una factura con 4 envases: debe aparecer un saldo físico de 20 L.
+3. Cree una solicitud de 10 ha y una dosis de prueba de 1 L/ha (datos ficticios,
+   solo para probar las matemáticas). Debe calcular 10 L. Envíe y apruebe.
+4. Compruebe físico 20 L, reservado 10 L, disponible 10 L. Cree otra solicitud
+   por 15 L: debe indicar 5 L faltantes. Puede aprobarse, pero no despacharse.
+5. Despache la primera: físico 10 L, reservado 10 L para la segunda. Ingrese
+   otros 5 L y compruebe que la segunda se puede despachar. Verifique los
+   movimientos, facturas, lotes, cancelaciones y vencimientos.
+6. Use una base limpia para producción o cargue exclusivamente saldos reales.
+
+VALIDACIÓN DE ENTREGA
+Se comprobó la sintaxis de los archivos PHP y JavaScript. El entorno de creación
+no incluye PDO MySQL ni un servidor MySQL/MariaDB, por lo que no se ha ejecutado
+el flujo de persistencia completo contra una base real ni contra InfinityFree.
+Realice la prueba inicial antes de registrar información de producción.

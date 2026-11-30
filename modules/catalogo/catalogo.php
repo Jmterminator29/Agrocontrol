@@ -1,0 +1,4 @@
+<?php
+if(!defined('AGROCONTROL_VIEW')){http_response_code(404);exit;}
+ heading('Productos','Catálogo comercial, composición y presentaciones.',$manage?linkbtn('producto','+ Nuevo producto'):'');$ps=products();
+ ?><section class="panel"><div class="section-head"><h2>Productos comerciales</h2><span class="muted"><?=count($ps)?> registrados</span></div><?php table_begin(['Producto / marca','Categoría','Principios activos / concentración','Formulación','Unidad','']);foreach($ps as $p):?><tr><td><strong><?=e($p['name'])?></strong><small><?=e($p['brand'])?></small></td><td><?=e($p['category'])?></td><td><?=e($p['composition']??'—')?></td><td><?=e($p['formulation']?:'—')?></td><td><?=e($p['unit'])?></td><td><?=linkbtn('producto','Ver ficha',['id'=>$p['id']],'button small secondary')?></td></tr><?php endforeach;if(!$ps)emptyrow(6);table_end()?></section><?php return;

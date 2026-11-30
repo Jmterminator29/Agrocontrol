@@ -1,0 +1,2 @@
+<?php if(!defined('AGROCONTROL_VIEW'))exit;
+heading('Ejecución de tratamientos','Confirme el trabajo realizado y declare los sobrantes.');$pending=[];$done=[];foreach(all("SELECT * FROM requests WHERE state='despachada' AND id NOT IN (SELECT request_id FROM agro_nursery_requests) ORDER BY planned_on DESC,id DESC") as $r){if(wf_exec((int)$r['id']))$done[]=$r;else $pending[]=$r;}?><section class="panel"><h2>Pendientes de confirmar</h2><?php req_list($pending);?></section><section class="panel"><h2>Ejecutadas</h2><?php req_list($done);?></section>

@@ -1,0 +1,3 @@
+<?php
+if(!defined('AGROCONTROL_VIEW')){http_response_code(404);exit;}
+ heading('Mi cuenta','Datos personales y seguridad.');?><section class="panel narrow"><h2><?=e($me['name'])?></h2><p class="muted"><?=e($me['username'])?> · <?=e($roles[$me['role']])?></p><form method="post"><?php hidden('password_change');field('old','Contraseña actual','','password',true,'autocomplete="current-password"');field('password','Nueva contraseña','','password',true,'minlength="10" autocomplete="new-password"');?><button class="button">Cambiar contraseña</button></form></section><?php return;

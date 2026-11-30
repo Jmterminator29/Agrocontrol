@@ -1,0 +1,4 @@
+<?php
+if(!defined('AGROCONTROL_VIEW')){http_response_code(404);exit;}
+require_role(['admin']);heading('Datos de la empresa','Identificación general del espacio de trabajo.');$company=one('SELECT * FROM company_settings WHERE id=1')??['name'=>'','tax_id'=>'','address'=>'','email'=>'','phone'=>''];
+?><section class="panel"><form method="post"><?php hidden('config_company_save')?><div class="form-grid cols3"><?php field('name','Razón social / nombre',$company['name'],'text',true,'maxlength="160"');field('tax_id','RUC / identificación',$company['tax_id'],'text',false,'maxlength="20"');field('phone','Teléfono',$company['phone'],'text',false,'maxlength="40"');field('email','Correo',$company['email'],'email',false,'maxlength="150"');field('address','Dirección',$company['address'],'text',false,'maxlength="250"');?></div><div class="form-actions"><button class="button">Guardar datos</button></div></form></section>
